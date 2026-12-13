@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#301b18">
+  <meta name="robots" content="noindex,nofollow">
+  <title>VILUNA · Prodloužení řas</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/eye.webp" as="image">
+  <link rel="preload" href="assets/400Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="portrait">
+      <img class="eye" src="assets/eye.webp" alt="" width="941" height="1672" fetchpriority="high">
+      <div class="pupil"><img src="assets/spiral.webp" width="276" height="276" alt=""></div>
+      <img class="soft" src="assets/soft.webp" width="320" height="569" alt="">
+    </div>
+    <div class="shade"></div>
+  </div>
+
+  <button class="menu" aria-label="Otevřít menu" aria-expanded="false" aria-controls="navigation">
+    <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M1 4h22M7 11h16"/></svg>
+  </button>
+  <nav id="navigation" aria-label="Hlavní navigace" hidden>
+    <a href="#sluzby">Služby</a>
+    <a href="#cenik">Ceník</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+
+  <main>
+    <section class="intro" aria-labelledby="brand">
+      <div class="hero">
+        <h1 id="brand">VILUNA</h1>
+        <p class="service">Prodloužení řas</p>
+        <p class="motto">Vesmír ve vašem pohledu.</p>
+        <p class="from"></p>
+        <a class="reserve" href="#kontakt">Rezervovat termín</a>
+      </div>
+    </section>
+    <section id="sluzby" class="chapter" aria-labelledby="title">
+      <div class="content">
+        <h2 id="title">Služby a ceník</h2>
+        <p class="eyebrow" id="provisional">Ukázkové ceny</p>
+        <ul id="cenik"></ul>
+      </div>
+    </section>
+    <section id="kontakt" class="chapter" aria-labelledby="contact-title">
+      <div class="content">
+        <h2 id="contact-title">Kontakt</h2>
+        <dl></dl>
+        <a class="reserve" href="#kontakt">Rezervovat termín</a>
+        <p class="status"></p>
+      </div>
+    </section>
+  </main>
+  <dialog aria-labelledby="booking-title" aria-describedby="booking-info">
+    <h2 id="booking-title">Rezervace přes WhatsApp</h2>
+    <p id="booking-info">Ukázkový režim. Číslo zatím není nastavené. Žádná zpráva se neodešle.</p>
+    <blockquote lang="cs"></blockquote>
+    <form method="dialog"><button>Zavřít</button></form>
+  </dialog>
+</body>
+</html>

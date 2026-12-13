@@ -1,0 +1,129 @@
+'use strict';
+
+const $ = selector => document.querySelector(selector);
+const { services, contact, from, provisional } = window.viluna;
+const element = (tag, text) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+};
+
+// Each fan shares one root on the same curved lash line.
+function lashes(fan) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 94 60');
+  svg.setAttribute('aria-hidden', 'true');
+  function stroke(d, width, opacity = 1) {
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke-width', width);
+    path.setAttribute('opacity', opacity);
+    svg.append(path);
+  }
+  stroke('M4 40Q47 67 90 40', 1.4);
+  for (let i = -3; i <= 3; i++) {
+    const x = 47 + i * 12;
+    const y = 53.5 - 13.5 * ((x - 47) / 43) ** 2;
+    const length = 42 - Math.abs(i) * 4;
+    const n = fan === 3 && i % 2 ? 2 : fan || 1;
+    const missing = !fan && (i === -1 || i === 1);
+    for (let j = 0; j < n; j++) {
+      const spread = (j - (n - 1) / 2) * (n === 5 ? 4 : 6);
+      const dx = i * 1.6 + spread;
+      const tip = y - length + Math.abs(spread) * .5;
+      const d = 'M' + x + ' ' + y + ' Q' + (x + dx * .2 - 3) + ' ' + (y - length * .53) + ' ' + (x + dx + 2) + ' ' + tip;
+      stroke(d, n === 1 ? 1.65 : 1.18, missing ? .32 : 1);
+    }
+    if (missing) stroke('M' + (x - 3) + ' 8h6m-3 -3v6', 1.4);
+  }
+  return svg;
+}
+
+$('.from').textContent = from;
+$('#provisional').hidden = !provisional;
+for (const { name, price, note, fan } of services) {
+  const row = document.createElement('li');
+  const label = document.createElement('div');
+  label.append(element('h3', name), element('p', note));
+  row.append(lashes(fan), label, element('strong', price));
+  $('#cenik').append(row);
+}
+for (const [label, value] of [['Stylistka', contact.name], ['Místo', contact.address], ['Pracovní doba', contact.hours]]) {
+  const row = document.createElement('div');
+  row.append(element('dt', label), element('dd', value || 'Doplníme'));
+  $('dl').append(row);
+}
+
+const phone = contact.whatsapp.replace(/[\s()-]/g, '').replace(/^\+/, '');
+const ready = /^[1-9]\d{7,14}$/.test(phone);
+$('.status').textContent = ready ? 'Přes WhatsApp' : 'WhatsApp · Ukázkový režim';
+$('blockquote').textContent = contact.message;
+for (const button of document.querySelectorAll('.reserve')) {
+  if (ready) {
+    button.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(contact.message);
+  } else {
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', 'Rezervovat termín – ukázkový režim');
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      $('dialog').showModal();
+    });
+  }
+}
+
+const menu = $('.menu');
+const nav = $('nav');
+function toggleMenu(open) {
+  nav.hidden = !open;
+  menu.setAttribute('aria-expanded', String(open));
+  menu.setAttribute('aria-label', open ? 'Zavřít menu' : 'Otevřít menu');
+}
+menu.addEventListener('click', () => toggleMenu(nav.hidden));
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) toggleMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !nav.hidden) {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!nav.contains(e.target) && e.target !== menu) toggleMenu(false);
+});
+
+// Native scroll owns the timeline. Only compositor properties change per frame.
+const limited = matchMedia('(prefers-reduced-motion: reduce)');
+const scene = $('.scene');
+const hero = $('.hero');
+const chapters = [...document.querySelectorAll('.chapter')];
+const spiral = $('.pupil img');
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+let frame = 0;
+function paint() {
+  frame = 0;
+  const offset = Math.max(0, window.scrollY);
+  const height = hero.offsetHeight;
+  const progress = offset / height;
+  const reduced = limited.matches;
+  const reveal = chapters.map(section => ease((innerHeight - section.getBoundingClientRect().top) / (innerHeight * .42)));
+  const depth = ease(progress / .74);
+  scene.style.setProperty('--depth', depth);
+  scene.style.setProperty('--dark', .72 * ease(progress / .68));
+  scene.style.setProperty('--zoom', reduced ? 1 : 1 + .045 * depth);
+  spiral.style.animationPlayState = depth === 1 || document.hidden ? 'paused' : 'running';
+  hero.style.opacity = 1 - ease(progress / .4);
+  hero.style.transform = reduced ? 'none' : 'translateY(' + Math.min(offset, height) * .76 + 'px)';
+  hero.inert = progress >= .4;
+  chapters.forEach((section, i) => {
+    section.style.opacity = reduced ? 1 : reveal[i];
+  });
+}
+function requestPaint() {
+  if (!frame) frame = requestAnimationFrame(paint);
+}
+window.addEventListener('scroll', requestPaint, { passive: true });
+window.addEventListener('resize', requestPaint);
+document.addEventListener('visibilitychange', requestPaint);
+limited.addEventListener('change', requestPaint);
+paint();

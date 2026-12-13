@@ -1,0 +1,192 @@
+@font-face {
+  font-family: Cormorant;
+  src: url(assets/400Regular.woff) format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url(assets/400Regular_Italic.woff) format("woff");
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --paper: #fff3e7;
+  --quiet: #ead7cb;
+  --pad: max(10px,env(safe-area-inset-top));
+  --right: max(12px,env(safe-area-inset-right));
+  --font: Cormorant, "Times New Roman", serif;
+  --unit: min(1vw, .62svh);
+  color-scheme: dark;
+  color: var(--paper);
+  background: #281714;
+  font: 100%/1.45 Arial, sans-serif;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body,h1,h2,p,dl,dd,ul { margin: 0 }
+button,a { color: inherit; font: inherit; touch-action: manipulation }
+button { border: 0; background: none; cursor: pointer; padding: 0 }
+a { text-decoration: none }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
+.scene,.portrait,.eye,.soft,.shade,.hero { position: absolute; inset: 0 }
+.scene {
+  position: fixed;
+  pointer-events: none;
+  overflow: hidden;
+  background: #432822 url(assets/soft.webp) center / 100% 100% no-repeat;
+}
+.portrait {
+  inset: 50% auto auto 50%;
+  width: max(56.28dvh, min(100vw, 90dvh));
+  aspect-ratio: 941 / 1672;
+  transform: translate(-50%,-50%) scale(var(--zoom,1));
+}
+.eye,.soft,.pupil img { width: 100%; height: 100%; display: block }
+/* Center of the spiral on the original plate is (475,817). */
+.pupil {
+  position: absolute;
+  width: calc(27600% / 941);
+  left: calc(33700% / 941);
+  top: calc(67900% / 1672);
+  aspect-ratio: 1;
+  mask: url(assets/pupil.png) center / 100% 100% no-repeat;
+  -webkit-mask: url(assets/pupil.png) center / 100% 100% no-repeat;
+}
+.pupil img { animation: orbit 120s linear infinite }
+@keyframes orbit { to { transform: rotate(1turn) } }
+@supports not ((mask-image: none) or (-webkit-mask-image: none)) {
+  .pupil { display: none }
+}
+.soft { opacity: var(--depth,0) }
+.shade { background: #180e0d; opacity: var(--dark,0) }
+.menu {
+  position: fixed;
+  z-index: 4;
+  top: var(--pad);
+  right: var(--right);
+  width: 48px; height: 48px;
+  display: grid;
+  place-items: center;
+}
+.menu svg { color: white; width: 22px; stroke: currentColor; stroke-width: 1.3; fill: none }
+.menu[aria-expanded=true] path { d: path("M5 1L19 15M5 15L19 1") }
+nav {
+  position: fixed;
+  z-index: 3;
+  top: var(--pad); right: var(--right);
+  padding: 40px 22px 12px;
+  min-width: 156px;
+  background: rgb(36 19 16 / 96%);
+  border-radius: 12px;
+}
+nav a { display: block; padding: 12px 0; font-size: 1rem }
+nav a:hover { text-decoration: underline; text-underline-offset: .3em }
+.intro,.chapter {
+  position: relative; min-height: 100vh; min-height: 100svh;
+  text-align: center;
+}
+.intro { height: max(100svh, 510px); overflow: clip }
+.hero { color: #ffecda; font: 400 calc(var(--unit) * 1)/1 var(--font) }
+.hero > * {
+  position: absolute; left: 50%; transform: translate(-50%,-50%);
+  white-space: nowrap; font-weight: 400;
+}
+h1,.service,.reserve,.eyebrow { text-transform: uppercase; padding-left: var(--spacing); letter-spacing: var(--spacing) }
+h1 { top: 7.5%; font-size: 4.35em; --spacing: .94em }
+.service { top: 10.45%; font: 400 1.69em/1.2 Arial,sans-serif; --spacing: .68em }
+.motto { top: 83.4%; font-style: italic; font-size: 3.55em; letter-spacing: .075em }
+.from { top: 86.4%; font-size: max(2.65em, .75rem); letter-spacing: .08em }
+.reserve {
+  display: inline-grid; place-items: center;
+  font: 400 2.45em/1 var(--font);
+  --spacing: .32em;
+  min-height: 48px;
+}
+.hero .reserve { top: 90.85%; width: calc(var(--unit) * 55); height: calc(var(--unit) * 8.4) }
+.reserve::before {
+  content: ""; position: absolute; inset: 0;
+  height: 100%; margin: auto;
+  border: 1px solid rgb(255 235 220 / 65%);
+  border-radius: 100vmax;
+  transition: background .2s;
+}
+.hero .reserve::before {
+  height: calc(var(--unit) * 8.35);
+  border-color: rgb(255 235 220 / 54%);
+}
+.reserve:active::before, .reserve:hover::before { background: rgb(255 246 230 / 10%) }
+.chapter {
+  display: grid;
+  place-items: center;
+  padding: max(70px,env(safe-area-inset-top)) max(5.5vw,env(safe-area-inset-left)) max(64px,env(safe-area-inset-bottom));
+}
+.content { width: min(100%, 32rem); min-width: 0 }
+h2 { font: 400 clamp(2.1rem, 9.5vw, 3.4rem)/1.1 var(--font) }
+.eyebrow {
+  font-size: .75rem; --spacing: .2em;
+  color: var(--quiet); margin-top: 1rem;
+}
+ul { scroll-margin-block-start: 23svh }
+ul,dl { padding: 0; margin-top: clamp(2rem,6svh,4rem) }
+li {
+  display: grid;
+  grid-template-columns: clamp(54px, 17vw, 86px) 1fr auto;
+  align-items: center;
+  gap: clamp(10px, 3vw, 20px);
+  text-align: left;
+  padding: clamp(19px, 3.5svh, 32px) 0;
+}
+li + li,dl div + div { border-top: 1px solid rgb(255 235 220 / 22%) }
+li svg { width: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.3 }
+li h3 { font: 400 clamp(1.25rem,5.3vw,1.7rem)/1.1 var(--font); margin: 0 0 6px }
+li p,.status,dt { color: var(--quiet); font-size: .875rem; line-height: 1.4 }
+li strong { white-space: nowrap; font: 400 clamp(1.12rem,4.7vw,1.45rem)/1 var(--font) }
+dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.25rem 0 }
+dt { text-align: left }
+dd { font: 400 1.35rem/1.2 var(--font); text-align: right }
+#kontakt .reserve,dialog button {
+  position: relative; margin-top: 3rem;
+  font-size: .9rem; --spacing: .22em; width: min(100%, 20rem);
+}
+.status { margin-top: 1rem }
+dialog {
+  width: min(90%,24rem);
+  border: none; background: #2b1916; color: var(--paper);
+  text-align: center; padding: 2rem 1.5rem;
+  border-radius: 16px;
+}
+dialog::backdrop { background: rgb(16 9 8 / 70%) }
+dialog h2 { font-size: 2rem; margin-bottom: 1rem }
+blockquote { margin: 1.5rem 0; font: italic 1.25rem/1.4 var(--font); color: var(--quiet) }
+dialog button { margin: 0; font-size: 1rem; border: 1px solid #ad8e81; border-radius: 28px; min-height: 48px }
+@media (min-aspect-ratio: 9/10) {
+  .scene { background-image: url(assets/edges.webp); background-size: 100% 160% }
+  .scene::before { content:""; position:absolute; inset:0; background:#1b100e88 }
+  .portrait { mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent) }
+  .hero { background: linear-gradient(#1b100e66,transparent 25% 70%,#1b100e66) }
+}
+@media (max-height: 620px) {
+  .motto { top: 80% }
+  .from { top: 84.4% }
+  .hero .reserve { top: 90.2% }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  :root { --unit: 3.6px }
+  .intro { height: 100svh }
+  .portrait { width: 66dvh }
+  .motto { top: 75% }
+  .from { top: 81% }
+  .hero .reserve { top: 91% }
+  h1 { top: 9% }
+  .service { top: 15% }
+}
+@media (max-width: 340px) {
+  li { grid-template-columns: 46px 1fr auto; gap: 8px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  .pupil img { animation: none }
+  .reserve::before { transition: none }
+}
+.from,li strong { font-variant-numeric: lining-nums }
+.from { font-family: var(--font) }
