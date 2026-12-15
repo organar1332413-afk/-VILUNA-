@@ -28,7 +28,7 @@ button,a { color: inherit; font: inherit; touch-action: manipulation }
 button { border: 0; background: none; cursor: pointer; padding: 0 }
 a { text-decoration: none }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px }
-.scene,.portrait,.eye,.soft,.shade,.hero { position: absolute; inset: 0 }
+.scene,.portrait,.eye,.shade,.hero { position: absolute; inset: 0 }
 .scene {
   position: fixed;
   pointer-events: none;
@@ -41,7 +41,7 @@ a { text-decoration: none }
   aspect-ratio: 941 / 1672;
   transform: translate(-50%,-50%) scale(var(--zoom,1));
 }
-.eye,.soft,.pupil img { width: 100%; height: 100%; display: block }
+.eye,.pupil img { width: 100%; height: 100%; display: block }
 /* Center of the spiral on the original plate is (475,817). */
 .pupil {
   position: absolute;
@@ -52,12 +52,33 @@ a { text-decoration: none }
   mask: url(assets/pupil.png) center / 100% 100% no-repeat;
   -webkit-mask: url(assets/pupil.png) center / 100% 100% no-repeat;
 }
-.pupil img { animation: orbit 120s linear infinite }
+.pupil img { animation: orbit 60s linear infinite }
 @keyframes orbit { to { transform: rotate(1turn) } }
 @supports not ((mask-image: none) or (-webkit-mask-image: none)) {
   .pupil { display: none }
 }
-.soft { opacity: var(--depth,0) }
+/* Match the previous 6 px blur at 320 px on the whole moving eye. */
+.portrait { container-type: inline-size }
+.live-eye {
+  position: absolute;
+  inset: 0;
+  filter: blur(calc(var(--depth,0) * 1.1dvh));
+  filter: blur(calc(var(--depth,0) * 1.875cqw));
+}
+.lids {
+  position: absolute;
+  top: calc(24000% / 1672);
+  width: 100%;
+  height: calc(108000% / 1672);
+  overflow: hidden;
+  pointer-events: none;
+}
+.lids img {
+  display: block;
+  width: 400%;
+  height: 300%;
+  opacity: 0;
+}
 .shade { background: #180e0d; opacity: var(--dark,0) }
 .menu {
   position: fixed;
@@ -186,7 +207,28 @@ dialog button { margin: 0; font-size: 1rem; border: 1px solid #ad8e81; border-ra
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   .pupil img { animation: none }
+  .lids { display: none }
   .reserve::before { transition: none }
 }
 .from,li strong { font-variant-numeric: lining-nums }
 .from { font-family: var(--font) }
+
+/* Reserve space only on short screens, keeping the contact block centered otherwise. */
+#kontakt { padding-top: 115px; padding-bottom: max(109px, calc(100px + env(safe-area-inset-bottom))) }
+#kontakt footer {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: max(5.5vw, env(safe-area-inset-left));
+  right: max(5.5vw, env(safe-area-inset-right));
+  display: flex; align-items: flex-end; justify-content: space-between;
+  color: var(--quiet);
+}
+footer small { font-size: .6875rem; letter-spacing: .07em }
+.studio {
+  display: grid; justify-items: center; gap: 4px;
+  opacity: .8;
+  font: .6875rem/1.2 Arial, sans-serif;
+  letter-spacing: .055em;
+}
+.studio img { display: block; width: 70px; height: auto }
+footer a:hover .studio,footer a:focus-visible .studio { opacity: 1 }

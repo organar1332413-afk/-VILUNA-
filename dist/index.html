@@ -16,9 +16,11 @@
 <body>
   <div class="scene" aria-hidden="true">
     <div class="portrait">
-      <img class="eye" src="assets/eye.webp" alt="" width="941" height="1672" fetchpriority="high">
-      <div class="pupil"><img src="assets/spiral.webp" width="276" height="276" alt=""></div>
-      <img class="soft" src="assets/soft.webp" width="320" height="569" alt="">
+      <div class="live-eye">
+        <img class="eye" src="assets/eye.webp" alt="" width="941" height="1672" fetchpriority="high">
+        <div class="pupil"><img src="assets/spiral.webp" width="276" height="276" alt=""></div>
+        <div class="lids"><img data-src="assets/lids.webp" alt="" width="2560" height="2208" decoding="async" fetchpriority="low"></div>
+      </div>
     </div>
     <div class="shade"></div>
   </div>
@@ -56,6 +58,13 @@
         <a class="reserve" href="#kontakt">Rezervovat termín</a>
         <p class="status"></p>
       </div>
+      <footer>
+        <small>© 2026 VILUNA</small>
+        <span class="studio">
+          <img src="assets/studio.webp" alt="aaaaai" width="350" height="280">
+          <span lang="en">digital studio</span>
+        </span>
+      </footer>
     </section>
   </main>
   <dialog aria-labelledby="booking-title" aria-describedby="booking-info">

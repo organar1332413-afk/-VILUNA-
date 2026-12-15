@@ -21,14 +21,15 @@ function lashes(fan) {
     svg.append(path);
   }
   stroke('M4 40Q47 67 90 40', 1.4);
-  for (let i = -3; i <= 3; i++) {
+  const step = fan > 1 ? 1.5 : 1;
+  for (let i = -3; i <= 3; i += step) {
     const x = 47 + i * 12;
     const y = 53.5 - 13.5 * ((x - 47) / 43) ** 2;
     const length = 42 - Math.abs(i) * 4;
-    const n = fan === 3 && i % 2 ? 2 : fan || 1;
+    const n = fan || 1;
     const missing = !fan && (i === -1 || i === 1);
     for (let j = 0; j < n; j++) {
-      const spread = (j - (n - 1) / 2) * (n === 5 ? 4 : 6);
+      const spread = (j - (n - 1) / 2) * (n === 2 ? 10 : 7);
       const dx = i * 1.6 + spread;
       const tip = y - length + Math.abs(spread) * .5;
       const d = 'M' + x + ' ' + y + ' Q' + (x + dx * .2 - 3) + ' ' + (y - length * .53) + ' ' + (x + dx + 2) + ' ' + tip;
@@ -56,7 +57,7 @@ for (const [label, value] of [['Stylistka', contact.name], ['Místo', contact.ad
 
 const phone = contact.whatsapp.replace(/[\s()-]/g, '').replace(/^\+/, '');
 const ready = /^[1-9]\d{7,14}$/.test(phone);
-$('.status').textContent = ready ? 'Přes WhatsApp' : 'WhatsApp · Ukázkový režim';
+$('.status').textContent = ready ? 'Rezervace přes WhatsApp' : 'WhatsApp · Ukázkový režim';
 $('blockquote').textContent = contact.message;
 for (const button of document.querySelectorAll('.reserve')) {
   if (ready) {
@@ -69,6 +70,15 @@ for (const button of document.querySelectorAll('.reserve')) {
       $('dialog').showModal();
     });
   }
+}
+
+const studioEmail = window.viluna.studioEmail.trim();
+if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(studioEmail)) {
+  const logo = $('.studio');
+  const link = document.createElement('a');
+  link.href = 'mailto:' + studioEmail;
+  logo.replaceWith(link);
+  link.append(logo);
 }
 
 const menu = $('.menu');
@@ -111,7 +121,7 @@ function paint() {
   scene.style.setProperty('--depth', depth);
   scene.style.setProperty('--dark', .72 * ease(progress / .68));
   scene.style.setProperty('--zoom', reduced ? 1 : 1 + .045 * depth);
-  spiral.style.animationPlayState = depth === 1 || document.hidden ? 'paused' : 'running';
+  spiral.style.animationPlayState = document.hidden ? 'paused' : 'running';
   hero.style.opacity = 1 - ease(progress / .4);
   hero.style.transform = reduced ? 'none' : 'translateY(' + Math.min(offset, height) * .76 + 'px)';
   hero.inert = progress >= .4;
@@ -127,3 +137,55 @@ window.addEventListener('resize', requestPaint);
 document.addEventListener('visibilitychange', requestPaint);
 limited.addEventListener('change', requestPaint);
 paint();
+
+// A single eyelid sprite above the rotating pupil. Each tile contains only
+// the moving lid, its lashes and shadow. The open pose reveals the original.
+const lids = $('.lids img');
+const blinkTiming = { close: 100, hold: 40, open: 150 };
+function blinkFrames({ close, hold, open }) {
+  const duration = close + hold + open;
+  const frames = [];
+  function pose(step, time) {
+    const tile = Math.max(0, step - 1);
+    const x = -(tile % 4) * 25;
+    const y = -Math.floor(tile / 4) * 100 / 3;
+    frames.push({
+      offset: time / duration,
+      opacity: step ? 1 : 0,
+      transform: 'translate3d(' + x + '%, ' + y + '%, 0)',
+      easing: 'steps(1, end)'
+    });
+  }
+  for (let i = 0; i <= 12; i++) pose(i, i * close / 12);
+  for (let i = 1; i <= 12; i++) pose(12 - i, close + hold + (i - 1) * open / 11);
+  return { frames, duration };
+}
+const blink = blinkFrames(blinkTiming);
+let activeBlink;
+let nextBlink;
+let loaded = false;
+
+function scheduleBlink(first) {
+  const delay = first ? 5000 + Math.random() * 2000 : 8000 + Math.random() * 4000;
+  nextBlink = setTimeout(() => {
+    if (limited.matches || document.hidden) return;
+    if (loaded) activeBlink = lids.animate(blink.frames, blink.duration);
+    scheduleBlink(false);
+  }, delay);
+}
+function syncMotion() {
+  clearTimeout(nextBlink);
+  activeBlink?.cancel();
+  if (limited.matches || document.hidden || !lids.animate) return;
+  if (!lids.hasAttribute('src')) {
+    lids.src = lids.dataset.src;
+    lids.decode().then(() => { loaded = true; }).catch(() => {
+      // Keep the original open eye if the optional sprite is unavailable.
+      lids.removeAttribute('src');
+    });
+  }
+  scheduleBlink(true);
+}
+limited.addEventListener('change', syncMotion);
+document.addEventListener('visibilitychange', syncMotion);
+syncMotion();
