@@ -165,21 +165,51 @@ li strong { white-space: nowrap; font: 400 clamp(1.12rem,4.7vw,1.45rem)/1 var(--
 dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.25rem 0 }
 dt { text-align: left }
 dd { font: 400 1.35rem/1.2 var(--font); text-align: right }
-#kontakt .reserve,dialog button {
+#kontakt .reserve {
   position: relative; margin-top: 3rem;
   font-size: .9rem; --spacing: .22em; width: min(100%, 20rem);
 }
 .status { margin-top: 1rem }
 dialog {
-  width: min(90%,24rem);
-  border: none; background: #2b1916; color: var(--paper);
-  text-align: center; padding: 2rem 1.5rem;
+  width: min(91%, 22rem);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgb(255 235 220 / 30%);
+  background: #2b1916;
+  color: var(--paper);
+  text-align: center;
+  padding: 2.8rem 1.4rem 1.5rem;
   border-radius: 16px;
 }
 dialog::backdrop { background: rgb(16 9 8 / 70%) }
-dialog h2 { font-size: 2rem; margin-bottom: 1rem }
-blockquote { margin: 1.5rem 0; font: italic 1.25rem/1.4 var(--font); color: var(--quiet) }
-dialog button { margin: 0; font-size: 1rem; border: 1px solid #ad8e81; border-radius: 28px; min-height: 48px }
+dialog .close {
+  position: absolute; top: 2px; right: 2px;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 50%;
+}
+.close svg { width: 21px; stroke: currentColor; fill: none; stroke-width: 1.25 }
+dialog h2 { font-size: clamp(1.6rem, 7.6vw, 2rem) }
+.email {
+  display: inline-flex; align-items: center; min-height: 44px;
+  max-width: 100%; overflow-wrap: anywhere;
+  color: var(--quiet); font-size: 1rem;
+  text-decoration: underline; text-underline-offset: .24em;
+  text-decoration-color: rgb(255 235 220 / 50%);
+  user-select: text;
+}
+.studio-actions { display: grid; gap: .7rem; margin-top: 1.1rem }
+.studio-actions > * {
+  display: grid; place-items: center;
+  min-height: 46px; padding: 6px 12px;
+  font: 400 1.2rem/1.1 var(--font);
+  border: 1px solid rgb(255 235 220 / 60%); border-radius: 100vmax;
+}
+.studio-actions > :hover,.studio-actions > :active { background: rgb(255 246 230 / 10%) }
+@media (max-height: 360px) {
+  dialog { padding-block: 2rem .75rem }
+  .studio-actions { margin-top: .5rem; gap: .4rem }
+}
 @media (min-aspect-ratio: 9/10) {
   .scene { background-image: url(assets/edges.webp); background-size: 100% 160% }
   .scene::before { content:""; position:absolute; inset:0; background:#1b100e88 }
@@ -231,4 +261,4 @@ footer small { font-size: .6875rem; letter-spacing: .07em }
   letter-spacing: .055em;
 }
 .studio img { display: block; width: 70px; height: auto }
-footer a:hover .studio,footer a:focus-visible .studio { opacity: 1 }
+.studio:hover,.studio:focus-visible { opacity: 1 }

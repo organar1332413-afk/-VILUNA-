@@ -4,9 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#301b18">
+  <title>VILUNA | Prodloužení řas Praha – Zbraslav</title>
+  <meta name="description" content="Prodloužení řas v Praze na Zbraslavi. Klasické řasy, 2D a 3D objem od 600 Kč. Rezervace přes WhatsApp.">
+  <meta property="og:title" content="VILUNA | Prodloužení řas">
+  <meta property="og:description" content="Vesmír ve vašem pohledu. Prodloužení řas Praha – Zbraslav od 600 Kč.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="VILUNA">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Oko s prodlouženými řasami a spirální galaxií v zornici">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- site:begin -->
   <meta name="robots" content="noindex,nofollow">
-  <title>VILUNA · Prodloužení řas</title>
-  <link rel="icon" href="data:,">
+  <link rel="canonical" href="./">
+  <meta property="og:url" content="./">
+  <meta property="og:image" content="./assets/viluna-share.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"VILUNA | Prodloužení řas","serviceType":["Klasické řasy","2D objem","3D objem","Doplnění řas"],"provider":{"@type":"Person","name":"Viktoria"},"brand":{"@type":"Brand","name":"VILUNA"},"areaServed":{"@type":"Place","name":"Praha – Zbraslav"}}</script>
+  <!-- site:end -->
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="preload" href="assets/eye.webp" as="image">
   <link rel="preload" href="assets/400Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -41,7 +62,7 @@
         <p class="service">Prodloužení řas</p>
         <p class="motto">Vesmír ve vašem pohledu.</p>
         <p class="from"></p>
-        <a class="reserve" href="#kontakt">Rezervovat termín</a>
+        <a class="reserve">Rezervovat termín</a>
       </div>
     </section>
     <section id="sluzby" class="chapter" aria-labelledby="title">
@@ -55,23 +76,28 @@
       <div class="content">
         <h2 id="contact-title">Kontakt</h2>
         <dl></dl>
-        <a class="reserve" href="#kontakt">Rezervovat termín</a>
-        <p class="status"></p>
+        <a class="reserve">Rezervovat termín</a>
+        <p class="status">Rezervace přes WhatsApp</p>
       </div>
       <footer>
         <small>© 2026 VILUNA</small>
-        <span class="studio">
+        <button class="studio" type="button" aria-haspopup="dialog" aria-controls="studio-dialog" aria-label="Kontakt na aaaaai. digital studio">
           <img src="assets/studio.webp" alt="aaaaai" width="350" height="280">
           <span lang="en">digital studio</span>
-        </span>
+        </button>
       </footer>
     </section>
   </main>
-  <dialog aria-labelledby="booking-title" aria-describedby="booking-info">
-    <h2 id="booking-title">Rezervace přes WhatsApp</h2>
-    <p id="booking-info">Ukázkový režim. Číslo zatím není nastavené. Žádná zpráva se neodešle.</p>
-    <blockquote lang="cs"></blockquote>
-    <form method="dialog"><button>Zavřít</button></form>
+  <dialog id="studio-dialog" aria-labelledby="studio-title">
+    <button class="close" type="button" aria-label="Zavřít" autofocus>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M4 16L16 4"/></svg>
+    </button>
+    <h2 id="studio-title" lang="en">aaaaai. digital studio</h2>
+    <a class="email"></a>
+    <div class="studio-actions">
+      <a class="write">Napsat e-mail</a>
+      <button type="button" class="copy"><span aria-live="polite">Kopírovat e-mail</span></button>
+    </div>
   </dialog>
 </body>
 </html>

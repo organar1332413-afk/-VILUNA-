@@ -55,31 +55,56 @@ for (const [label, value] of [['Stylistka', contact.name], ['Místo', contact.ad
   $('dl').append(row);
 }
 
-const phone = contact.whatsapp.replace(/[\s()-]/g, '').replace(/^\+/, '');
-const ready = /^[1-9]\d{7,14}$/.test(phone);
-$('.status').textContent = ready ? 'Rezervace přes WhatsApp' : 'WhatsApp · Ukázkový režim';
-$('blockquote').textContent = contact.message;
-for (const button of document.querySelectorAll('.reserve')) {
-  if (ready) {
-    button.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(contact.message);
-  } else {
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', 'Rezervovat termín – ukázkový režim');
-    button.addEventListener('click', event => {
-      event.preventDefault();
-      $('dialog').showModal();
-    });
-  }
-}
+const booking = 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(contact.message);
+for (const link of document.querySelectorAll('.reserve')) link.href = booking;
 
-const studioEmail = window.viluna.studioEmail.trim();
-if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(studioEmail)) {
-  const logo = $('.studio');
-  const link = document.createElement('a');
-  link.href = 'mailto:' + studioEmail;
-  logo.replaceWith(link);
-  link.append(logo);
+const studio = $('#studio-dialog');
+const email = window.viluna.studioEmail;
+const address = $('.email');
+const copyLabel = $('.copy span');
+let resetCopy;
+address.textContent = email;
+address.href = $('.write').href = 'mailto:' + email;
+
+$('.studio').addEventListener('click', () => studio.showModal());
+$('.close').addEventListener('click', () => studio.close());
+studio.addEventListener('click', event => {
+  if (event.target !== studio) return;
+  const {left, top, right, bottom} = studio.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+    studio.close();
+  }
+});
+function clearFeedback() {
+  clearTimeout(resetCopy);
+  copyLabel.textContent = 'Kopírovat e-mail';
 }
+studio.addEventListener('close', clearFeedback);
+
+// Some file viewers and embedded browsers do not expose the Clipboard API.
+function copySelection() {
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(address);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  const copied = document.execCommand('copy');
+  if (copied) selection.removeAllRanges();
+  return copied;
+}
+$('.copy').addEventListener('click', async () => {
+  clearFeedback();
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(email);
+    copied = true;
+  } catch {
+    try { copied = copySelection(); } catch { /* Leave the address selectable. */ }
+  }
+  if (!studio.open) return;
+  copyLabel.textContent = copied ? 'E-mail zkopírován' : 'Zkopírujte adresu ručně';
+  resetCopy = setTimeout(clearFeedback, copied ? 2200 : 4000);
+});
 
 const menu = $('.menu');
 const nav = $('nav');

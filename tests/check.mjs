@@ -13,7 +13,9 @@ const window = {};
 runInNewContext(file('config.js'), {window});
 const config = window.viluna;
 new Script(file('app.js'));
-assert.equal(config.contact.whatsapp, '', 'This review build must remain a demo');
+assert.match(config.contact.whatsapp, /^420[0-9]{9}$/);
+assert.match(config.studioEmail, /^[^@ ]+@[^@ ]+[.][a-z]+$/);
+assert.doesNotMatch(html + file('app.js'), /ukázkový režim/i);
 assert.equal(config.provisional, true);
 assert.equal(config.services.length, 4);
 assert.equal(config.contact.message, 'Dobrý den, ráda bych se objednala na prodloužení řas. Jaké máte volné termíny?');
@@ -24,13 +26,14 @@ assert.equal(html.match(/class="reserve"/g).length, 2);
 for (const [,anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + anchor + '"'));
 const assets = new Set([...html.matchAll(/(?:src|href)="(?!#|data:)([^"]+)"/g), ...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]));
 let bytes = read('dist/index.html').length;
+assets.delete('./'); // Relative preview canonical
 for (const asset of assets) {
   assert.doesNotMatch(asset, /:|^\//);
   const size = statSync(new URL('../dist/' + asset, import.meta.url)).size;
   assert.ok(size > 0);
   bytes += size;
 }
-console.log('PASS · reference, demo config, syntax, links, motion, local assets · ' + bytes + ' bytes');
+console.log('PASS · reference, booking config, syntax, links, motion, local assets · ' + bytes + ' bytes');
 assert.equal(config.from, 'od 600 Kč');
 assert.deepEqual(Array.from(config.services, s => [s.name, s.price, s.fan, s.note]), [
   ['Klasické řasy', '600 Kč', 1, 'Jedna řasa na jednu přírodní'],
@@ -38,11 +41,42 @@ assert.deepEqual(Array.from(config.services, s => [s.name, s.price, s.fan, s.not
   ['3D objem', '800 Kč', 3, 'Vějířek ze tří řas'],
   ['Doplnění řas', '500 Kč', 0, 'Obnovení plnosti řas']
 ]);
-assert.deepEqual([config.contact.name, config.contact.address, config.contact.hours, config.studioEmail],
-  ['Viktoria', 'Praha – Zbraslav', 'Dle domluvy', '']);
+assert.deepEqual([config.contact.name, config.contact.address, config.contact.hours],
+  ['Viktoria', 'Praha – Zbraslav', 'Dle domluvy']);
 assert.match(html, /Ukázkové ceny/);
 assert.match(html, /© 2026 VILUNA/);
 assert.match(html, /digital studio/);
 assert.equal(createHash('sha256').update(read('dist/assets/eye.webp')).digest('hex'),
   '1591372396dd3fc687aba04482c6e144f68cf28b0b0dce3b3f7a32d29389e9df');
 console.log('PASS · unchanged open eye, updated pricing, lash counts, contacts, studio');
+assert.match(html, /<html lang="cs">/);
+assert.match(html, /<title>VILUNA \| Prodloužení řas Praha – Zbraslav<\/title>/);
+assert.match(html, /<meta name="description" content="Prodloužení řas v Praze na Zbraslavi. Klasické řasy, 2D a 3D objem od 600 Kč. Rezervace přes WhatsApp.">/);
+const og = Object.fromEntries([...html.matchAll(/property="og:([^"]+)" content="([^"]+)"/g)].map(m=>m.slice(1)));
+assert.equal(og.title, 'VILUNA | Prodloužení řas');
+assert.equal(og.description,'Vesmír ve vašem pohledu. Prodloužení řas Praha – Zbraslav od 600 Kč.');
+assert.equal(og.type,'website');
+assert.equal(og.locale,'cs_CZ');
+assert.equal(og.url,'./');
+const share = read('dist/' + og.image);
+const start = share.indexOf(Buffer.from([0xff,0xc0]));
+assert.ok(start > 0);
+assert.deepEqual([share.readUInt16BE(start+7),share.readUInt16BE(start+5)],[1200,630]);
+const ico = read('dist/favicon.ico');
+assert.equal(ico.readUInt16LE(2),1);
+assert.equal(ico.readUInt16LE(4),3);
+for (const [i,size] of [16,32,48,180].entries()) {
+  const name = size === 180 ? 'apple-touch-icon.png' : 'favicon-' + size + 'x' + size + '.png';
+  assert.ok(assets.has(name));
+  const png = read('dist/' + name);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[size,size]);
+  if (size !== 180) assert.deepEqual([...ico.subarray(6+i*16,8+i*16)], [size,size]);
+}
+const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^]+?)<\/script>/)[1]);
+assert.equal(data['@type'], 'Service');
+assert.equal(data.provider.name, config.contact.name);
+assert.equal(data.areaServed.name, config.contact.address);
+assert.deepEqual(data.serviceType,Array.from(config.services, s=>s.name));
+assert.doesNotMatch(file('sitemap.xml'),/<loc>/);
+assert.match(file('robots.txt'), /Disallow: \//);
+console.log('PASS · icons, preview size, Czech metadata, structured data and indexing restrictions');

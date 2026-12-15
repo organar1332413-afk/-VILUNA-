@@ -12,9 +12,8 @@ window.viluna = {
     name: 'Viktoria',
     address: 'Praha – Zbraslav', // Předběžná lokalita, bez přesné adresy.
     hours: 'Dle domluvy',
-    // Mezinárodní formát včetně předvolby. Prázdné pole ponechá ukázkový režim.
-    whatsapp: '',
+    whatsapp: '420602675983',
     message: 'Dobrý den, ráda bych se objednala na prodloužení řas. Jaké máte volné termíny?'
   },
-  studioEmail: ''
+  studioEmail: 'organar1976@gmail.com'
 };
