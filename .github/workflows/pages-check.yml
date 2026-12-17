@@ -1,0 +1,34 @@
+name: Check VILUNA production
+on:
+  push:
+    branches: [stage1-interactive-prototype]
+    paths: ['dist/**', 'scripts/metadata.mjs', 'tests/**', '.github/workflows/pages-check.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viluna-production-check
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Fetch this public commit
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Verify generated production files and preview defaults
+        run: |
+          node scripts/metadata.mjs --public-url https://viluna.pages.dev/
+          git diff --exit-code -- dist
+          node tests/check.mjs
+          node tests/motion.mjs
+          node tests/metadata.mjs
+      - name: Wait for Pages and check HTTP responses
+        run: node tests/pages.mjs
+      - name: Check public page in Chrome
+        run: node tests/browser.mjs

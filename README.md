@@ -1,10 +1,10 @@
 # VILUNA
 
-Pracovní prototyp pro kontrolu vzhledu na telefonu. Ukázkové ceny nejsou nabídkou. Místo je předběžné. Obě rezervace již vedou na skutečné číslo WhatsApp.
+Web [VILUNA](https://viluna.pages.dev/). Ukázkové ceny nejsou nabídkou. Místo je předběžné. Obě rezervace již vedou na skutečné číslo WhatsApp.
 
 ## Spuštění
 
-Otevřete `dist/index.html` v prohlížeči nebo spusťte `python3 -m http.server 8080 --directory dist`. Web nemá instalační ani sestavovací krok. Pro případný budoucí hosting je výstupní složka `dist`. Náhled má zakázanou indexaci. Přístup k němu omezuje soukromé nastavení hostingu.
+Otevřete `dist/index.html` v prohlížeči nebo spusťte `python3 -m http.server 8080 --directory dist`. Web nemá instalační ani sestavovací krok. Cloudflare Pages publikuje složku `dist` z větve `stage1-interactive-prototype`.
 
 ## Obsah
 
@@ -21,8 +21,15 @@ Otevřete `dist/index.html` v prohlížeči nebo spusťte `python3 -m http.serve
 
 `node tests/metadata.mjs` ověří omezení indexace náhledu a sestavení veřejných adres v paměti. Test nic nezveřejňuje.
 
-## Příprava adres pro vydání
+## Indexace a obsah
 
-Obrázek pro sdílení a ikony jsou výřezy ze schválené předlohy. Po změně služeb nebo kontaktu obnovte strukturovaná data příkazem `node scripts/metadata.mjs`. Výchozí režim ponechá relativní odkazy, zákaz indexace a prázdnou mapu webu.
+Po změně služeb nebo kontaktu obnovte viditelný text v HTML, strukturovaná data, canonical, Open Graph, robots.txt a sitemap.xml. Před odesláním změn do produkční větve spusťte
 
-Až po schválení zveřejnění a potvrzení konečné adresy spusťte pro produkční kopii `node scripts/metadata.mjs --public-url "$PUBLIC_URL"`. Proměnná musí obsahovat úplnou adresu HTTPS se závěrečným lomítkem. Příkaz nastaví absolutní adresy canonical a Open Graph, vyplní sitemap.xml a povolí indexaci. Sám web nezveřejní. Po nasazení ověřte dostupnost obrázku a náhled odkazu v sociálních sítích.
+```sh
+node scripts/metadata.mjs --public-url https://viluna.pages.dev/
+node tests/check.mjs
+node tests/motion.mjs
+node tests/metadata.mjs
+```
+
+Pouze pro samostatnou kopii náhledu použijte `node scripts/metadata.mjs` bez parametrů. Tím se obnoví zákaz indexace, relativní adresy a prázdná mapa webu. Produkční testy takovou kopii nepřijmou. Ikony a obrázek pro sdílení pocházejí ze schválené předlohy.

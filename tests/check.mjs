@@ -19,14 +19,27 @@ assert.doesNotMatch(html + file('app.js'), /ukázkový režim/i);
 assert.equal(config.provisional, true);
 assert.equal(config.services.length, 4);
 assert.equal(config.contact.message, 'Dobrý den, ráda bych se objednala na prodloužení řas. Jaké máte volné termíny?');
-assert.match(html, /noindex/);
+const root = 'https://viluna.pages.dev/';
+assert.match(html, /<meta name="robots" content="index,follow">/);
+assert.doesNotMatch(html, /noindex|nofollow|noimageindex/i);
+assert.equal(html.match(/rel="canonical"/g)?.length, 1);
+assert.ok(html.includes('rel="canonical" href="' + root + '"'));
+assert.equal(html.match(/<h1\b/g)?.length, 1);
+assert.equal(html.match(/<h3>/g)?.length, config.services.length);
+for (const {name, price, note} of config.services) {
+  assert.ok(html.includes('<h3>'+name+'</h3><p>'+note+'</p></div><strong>'+price+'</strong>'));
+}
+assert.ok(html.includes('<p class="from">'+config.from+'</p>'));
+for (const value of [config.contact.name, config.contact.address, config.contact.hours]) {
+  assert.ok(html.includes('<dd>'+value+'</dd>'));
+}
 assert.match(css, /animation: orbit 60s linear infinite/);
 assert.match(css, /prefers-reduced-motion: reduce/);
 assert.equal(html.match(/class="reserve"/g).length, 2);
 for (const [,anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + anchor + '"'));
 const assets = new Set([...html.matchAll(/(?:src|href)="(?!#|data:)([^"]+)"/g), ...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]));
 let bytes = read('dist/index.html').length;
-assets.delete('./'); // Relative preview canonical
+assert.ok(assets.delete(root)); // Only the canonical URL may be absolute.
 for (const asset of assets) {
   assert.doesNotMatch(asset, /:|^\//);
   const size = statSync(new URL('../dist/' + asset, import.meta.url)).size;
@@ -57,8 +70,12 @@ assert.equal(og.title, 'VILUNA | Prodloužení řas');
 assert.equal(og.description,'Vesmír ve vašem pohledu. Prodloužení řas Praha – Zbraslav od 600 Kč.');
 assert.equal(og.type,'website');
 assert.equal(og.locale,'cs_CZ');
-assert.equal(og.url,'./');
-const share = read('dist/' + og.image);
+assert.equal(og.url, root);
+assert.equal(og.image, root+'assets/viluna-share.jpg');
+assert.equal(og['image:width'], '1200');
+assert.equal(og['image:height'], '630');
+assert.equal(og['image:type'], 'image/jpeg');
+const share = read('dist/' + og.image.slice(root.length));
 const start = share.indexOf(Buffer.from([0xff,0xc0]));
 assert.ok(start > 0);
 assert.deepEqual([share.readUInt16BE(start+7),share.readUInt16BE(start+5)],[1200,630]);
@@ -77,6 +94,10 @@ assert.equal(data['@type'], 'Service');
 assert.equal(data.provider.name, config.contact.name);
 assert.equal(data.areaServed.name, config.contact.address);
 assert.deepEqual(data.serviceType,Array.from(config.services, s=>s.name));
-assert.doesNotMatch(file('sitemap.xml'),/<loc>/);
-assert.match(file('robots.txt'), /Disallow: \//);
-console.log('PASS · icons, preview size, Czech metadata, structured data and indexing restrictions');
+assert.equal(data['@context'], 'https://schema.org');
+assert.equal(data.url, root);
+assert.equal(data.image, og.image);
+assert.equal(data.brand.name, 'VILUNA');
+assert.deepEqual([...file('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]), [root]);
+assert.equal(file('robots.txt'), 'User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n');
+console.log('PASS · icons, preview size, Czech metadata, structured data and production indexing');

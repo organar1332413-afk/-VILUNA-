@@ -4,6 +4,24 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
+// Render the same visible content as app.js for crawlers without JavaScript.
+// Empty SVGs reserve the icon column until the existing lash renderer runs.
+function renderContent(html, {services, contact, from}) {
+  const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const prices = services.map(({name, note, price}) =>
+    '          <li><svg aria-hidden="true" viewBox="0 0 94 60"></svg><div><h3>' +
+    escape(name) + '</h3><p>' + escape(note) + '</p></div><strong>' + escape(price) + '</strong></li>'
+  );
+  const details = [['Stylistka', contact.name], ['Místo', contact.address], ['Pracovní doba', contact.hours]];
+  const rows = details.map(([label, value]) =>
+    '          <div><dt>' + label + '</dt><dd>' + escape(value || 'Doplníme') + '</dd></div>'
+  );
+  return html
+    .replace(/<p class="from">[^]*?<\/p>/, () => '<p class="from">' + escape(from) + '</p>')
+    .replace(/<ul id="cenik">[^]*?<\/ul>/, () => ['<ul id="cenik">', ...prices, '        </ul>'].join('\n'))
+    .replace(/<dl>[^]*?<\/dl>/, () => ['<dl>', ...rows, '        </dl>'].join('\n'));
+}
+
 export function renderMetadata(html, config, publicURL) {
   let base = './';
   if (publicURL) {
@@ -35,7 +53,7 @@ export function renderMetadata(html, config, publicURL) {
   const block = /<!-- site:begin -->[^]*?<!-- site:end -->/;
   if (!block.test(html)) throw new Error('Missing metadata block');
   return {
-    'index.html': html.replace(block, () => ['<!-- site:begin -->', ...tags, '<!-- site:end -->'].join('\n  ')),
+    'index.html': renderContent(html, config).replace(block, () => ['<!-- site:begin -->', ...tags, '<!-- site:end -->'].join('\n  ')),
     'robots.txt': 'User-agent: *\n' + (publicURL ? 'Allow: /\nSitemap: ' + base + 'sitemap.xml\n' : 'Disallow: /\n'),
     'sitemap.xml': [
       '<?xml version="1.0" encoding="UTF-8"?>',

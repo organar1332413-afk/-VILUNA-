@@ -42,6 +42,9 @@ function lashes(fan) {
 
 $('.from').textContent = from;
 $('#provisional').hidden = !provisional;
+// Replace the pre-rendered rows before adding live content from config.js.
+$('#cenik').replaceChildren();
+$('dl').replaceChildren();
 for (const { name, price, note, fan } of services) {
   const row = document.createElement('li');
   const label = document.createElement('div');
